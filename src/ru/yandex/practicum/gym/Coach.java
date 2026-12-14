@@ -2,7 +2,7 @@ package ru.yandex.practicum.gym;
 
 import java.util.Objects;
 
-public class Coach {
+public class Coach implements Comparable<Coach> {
 
     //фамилия
     private final String surname;
@@ -40,5 +40,33 @@ public class Coach {
 
     public String getMiddleName() {
         return middleName;
+    }
+
+    @Override
+    public String toString() {
+        return surname + " " + name + (middleName == null || middleName.isBlank() ? "" : " " + middleName);
+    }
+
+    @Override
+    public int compareTo(Coach c) {
+        int result = this.getSurname().compareTo(c.getSurname());
+
+        if (result == 0) {
+            result = this.getName().compareTo(c.getName());
+        }
+
+        if (result == 0) {
+            if (this.getMiddleName() == null && c.getMiddleName() == null) {
+                return 0;
+            } else if (this.getMiddleName() == null) {
+                return -1;
+            } else if (c.getMiddleName() == null) {
+                return 1;
+            }
+
+            result = this.getMiddleName().compareTo(c.getMiddleName());
+        }
+
+        return result;
     }
 }

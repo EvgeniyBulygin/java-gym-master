@@ -52,7 +52,7 @@ public class TimetableTest {
         Assertions.assertEquals(1, timetable.getTrainingSessionsForDay(DayOfWeek.MONDAY).size());
 
         // Проверить, что за четверг вернулось два занятия в правильном порядке: сначала в 13:00, потом в 20:00
-        NavigableMap<TimeOfDay, HashSet<TrainingSession>> sessions =
+        NavigableMap<TimeOfDay, Set<TrainingSession>> sessions =
                 timetable.getTrainingSessionsForDay(DayOfWeek.THURSDAY);
 
         Assertions.assertEquals(2, sessions.size());
@@ -83,7 +83,7 @@ public class TimetableTest {
 
         //Проверить, что за понедельник в 14:00 не вернулось занятий
         TimeOfDay tod = new TimeOfDay(14, 0);
-        Assertions.assertEquals(0, timetable.getTrainingSessionsForDayAndTime(DayOfWeek.TUESDAY, tod).size());
+        Assertions.assertEquals(0, timetable.getTrainingSessionsForDayAndTime(DayOfWeek.MONDAY, tod).size());
     }
 
     @Test
@@ -227,10 +227,10 @@ public class TimetableTest {
         timetable.addNewTrainingSession(new TrainingSession(
                 group, coach2, DayOfWeek.TUESDAY, new TimeOfDay(10, 0)));
 
-        List<Map.Entry<String, Integer>> result = timetable.getCountByCoaches();
+        List<Map.Entry<Coach, Integer>> result = timetable.getCountByCoaches();
 
-        Assertions.assertEquals("Васильев И.П.", result.get(0).getKey());
-        Assertions.assertEquals("Васильев Н.С.", result.get(1).getKey());
+        Assertions.assertEquals("Васильев Иван Петрович", result.get(0).getKey().toString());
+        Assertions.assertEquals("Васильев Николай Сергеевич", result.get(1).getKey().toString());
     }
 
     @Test
@@ -249,9 +249,34 @@ public class TimetableTest {
         timetable.addNewTrainingSession(session1);
         timetable.addNewTrainingSession(session2);
 
-        List<Map.Entry<String, Integer>> result = timetable.getCountByCoaches();
+        List<Map.Entry<Coach, Integer>> result = timetable.getCountByCoaches();
 
-        Assertions.assertEquals("Иванов И.", result.getFirst().getKey());
-        Assertions.assertEquals("Иванов П.", result.getLast().getKey());
+        Assertions.assertEquals("Иванов Иван", result.getFirst().getKey().toString());
+        Assertions.assertEquals("Иванов Пётр", result.getLast().getKey().toString());
+    }
+
+    @Test
+    void testGetCountByCoachesWithSameFullName() {
+        Timetable timetable = new Timetable();
+
+        Coach coach1 = new Coach("Иванов", "Пётр", "Алексеевич");
+        Coach coach2 = new Coach("Иванов", "Пётр", "Алексеевич");
+        Group group = new Group("Акробатика", Age.CHILD, 60);
+
+        TrainingSession session1 = new TrainingSession(
+                group, coach1, DayOfWeek.MONDAY, new TimeOfDay(10, 0));
+        TrainingSession session2 = new TrainingSession(
+                group, coach2, DayOfWeek.TUESDAY, new TimeOfDay(10, 0));
+
+        timetable.addNewTrainingSession(session1);
+        timetable.addNewTrainingSession(session2);
+
+        List<Map.Entry<Coach, Integer>> result = timetable.getCountByCoaches();
+
+        int coachCount = timetable.getCountByCoaches().getFirst().getValue();
+
+        // Проверяем, что 2 преподавателя с одинаковыми инициалами не могут существовать
+        Assertions.assertEquals(2, coachCount);
+        Assertions.assertEquals(1, result.size());
     }
 }

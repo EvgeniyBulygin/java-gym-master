@@ -40,11 +40,12 @@ public class TrainingSession {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         TrainingSession that = (TrainingSession) o;
-        return Objects.equals(group, that.group) && Objects.equals(coach, that.coach);
+        return Objects.equals(group, that.group) && Objects.equals(coach, that.coach) &&
+                dayOfWeek == that.dayOfWeek && Objects.equals(timeOfDay, that.timeOfDay);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(group, coach);
+        return Objects.hash(group, coach, dayOfWeek, timeOfDay);
     }
 }
